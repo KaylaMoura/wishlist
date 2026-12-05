@@ -53,18 +53,15 @@ body {
 }
 
 /* =========================================================
-   TELA INICIAL OBRIGATÓRIA DE CADASTRO (GUEST GATE)
+   TELA 1: PÁGINA INICIAL DE CADASTRO / ENTRADA
    ========================================================= */
 .guest-gate {
-  position: fixed;
-  inset: 0;
+  min-height: 100vh;
   background-color: var(--bg-page);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  z-index: 900;
-  overflow-y: auto;
+  padding: 24px 16px;
 }
 
 .guest-gate-card {
@@ -72,19 +69,19 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 460px;
+  max-width: 470px;
   padding: 32px 28px;
   box-shadow: var(--shadow-md);
 }
 
 .gate-brand {
   text-align: center;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .gate-eyebrow {
   display: inline-block;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -100,13 +97,79 @@ body {
   font-size: 2.3rem;
   color: var(--navy);
   line-height: 1.1;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .gate-brand p {
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
   line-height: 1.5;
+}
+
+.gate-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 18px;
+}
+
+.gate-tab-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.gate-tab-btn.active {
+  background-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.anon-checkbox-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.anon-checkbox-box input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.gate-obs-card {
+  background-color: var(--bg-beige-soft);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.gate-obs-card strong {
+  color: var(--navy);
 }
 
 .gate-footer {
@@ -146,7 +209,6 @@ body {
   color: var(--text-muted);
 }
 
-/* Botão de Perfil no canto superior direito */
 .profile-header-btn {
   display: inline-flex;
   align-items: center;
@@ -199,7 +261,6 @@ body {
   color: var(--text-muted);
 }
 
-/* Contagens Regressivas abaixo das boas-vindas */
 .countdown-group {
   display: flex;
   gap: 14px;
@@ -1110,6 +1171,12 @@ textarea {
   border-radius: var(--radius-sm);
   background: #FFFFFF;
   color: var(--text-main);
+}
+
+input:disabled {
+  background-color: #EFECE6;
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
 input:focus,

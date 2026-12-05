@@ -1,8 +1,19 @@
 // =====================================================================
-// CONFIGURAÇÃO DO SUPABASE (Preencha com seus dados no Passo 5 do guia)
+// 1. CONFIGURAÇÃO DO SUPABASE
 // =====================================================================
 const SUPABASE_URL = "https://nhzboisxhnnojewplzcj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JLVd2objziv5LTp56Kphug_Aa2JeKZh";
+
+// =====================================================================
+// 2. CONFIGURAÇÃO DO EMAILJS (Envio automático de resumo por e-mail)
+// =====================================================================
+const EMAILJS_PUBLIC_KEY = "MNBJa5_xxewyTX71o";
+const EMAILJS_SERVICE_ID = "service_glxeakk";
+const EMAILJS_TEMPLATE_ID = "template_ohndnht";
+
+if (window.emailjs && EMAILJS_PUBLIC_KEY) {
+  window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
@@ -29,6 +40,12 @@ let state = {
   selectedItem: null,
   editingPhotos: [],
   session: null
+};
+
+const OCCASION_LABELS = {
+  natal: "Natal & Ano Novo",
+  aniversario: "Meu Aniversário",
+  sem_data: "Sem data específica"
 };
 
 const PLACEHOLDER_IMG =
@@ -91,14 +108,12 @@ function updateSingleCountdown(monthZeroIndexed, day, ids, containerId) {
 
 function startCountdowns() {
   const tick = () => {
-    // Natal: Mês 11 (Dezembro), Dia 25
     updateSingleCountdown(
       11,
       25,
       { days: "natal-days", hours: "natal-hours", mins: "natal-mins", secs: "natal-secs" },
       "countdown-natal"
     );
-    // Aniversário: Mês 1 (Fevereiro), Dia 28
     updateSingleCountdown(
       1,
       28,
@@ -111,7 +126,7 @@ function startCountdowns() {
 }
 
 // =====================================================================
-// CARREGAMENTO DE DADOS & TEMPO REAL (SUPABASE)
+// CARREGAMENTO DE DADOS & TEMPO REAL
 // =====================================================================
 async function loadAllData() {
   const loadingEl = document.getElementById("loading-state");
@@ -133,6 +148,17 @@ async function loadAllData() {
     renderCategoriesBar();
     renderProductsGrid();
 
+    if (state.selectedItem && !document.getElementById("modal-product").classList.contains("hidden")) {
+      const updatedItem = state.items.find((i) => i.id === state.selectedItem.id);
+      if (updatedItem && JSON.stringify(updatedItem) !== JSON.stringify(state.selectedItem)) {
+        const isTypingNote = !document.getElementById("reserve-step-2").classList.contains("hidden");
+        const remaining = Math.max(0, Number(updatedItem.total_qty || 1) - Number(updatedItem.reserved_count || 0));
+        if (!isTypingNote || remaining === 0) {
+          openProductModal(updatedItem);
+        }
+      }
+    }
+
     if (state.session) {
       await loadReservationsForAdmin();
       renderAdminCategories();
@@ -141,30 +167,47 @@ async function loadAllData() {
     }
   } catch (err) {
     console.error("Erro ao carregar dados:", err);
-    showToast("Erro ao conectar com o banco de dados.");
   } finally {
     loadingEl.classList.add("hidden");
   }
 }
 
 function subscribeRealtime() {
-  sb.channel("wishlist-live")
-    .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_items" }, () => {
-      loadAllData();
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_categories" }, () => {
-      loadAllData();
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_settings" }, () => {
-      loadAllData();
-    })
-    .subscribe();
+  const connectChannel = () => {
+    sb.removeAllChannels();
+    sb.channel("wishlist-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_items" }, () => {
+        loadAllData();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_categories" }, () => {
+        loadAllData();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "wishlist_settings" }, () => {
+        loadAllData();
+      })
+      .subscribe();
+  };
+
+  connectChannel();
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
+      connectChannel();
       loadAllData();
     }
   });
+
+  window.addEventListener("focus", () => loadAllData());
+  window.addEventListener("online", () => {
+    connectChannel();
+    loadAllData();
+  });
+
+  setInterval(() => {
+    if (document.visibilityState === "visible") {
+      loadAllData();
+    }
+  }, 10000);
 }
 
 // =====================================================================
@@ -207,6 +250,11 @@ function formatPrice(val) {
   return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function formatOccasionsList(occasionsArr) {
+  if (!Array.isArray(occasionsArr) || occasionsArr.length === 0) return "Geral";
+  return occasionsArr.map((o) => OCCASION_LABELS[o] || o).join(" • ");
+}
+
 function getCategoryName(catId) {
   const found = state.categories.find((c) => c.id === catId);
   return found ? found.name : "";
@@ -216,19 +264,16 @@ function renderProductsGrid() {
   const grid = document.getElementById("products-grid");
   const emptyState = document.getElementById("empty-state");
 
-  // 1. Filtrar por ocasião (garantindo ausência de duplicatas na aba "todos")
   let filtered = state.items.filter((item) => {
     const occasions = Array.isArray(item.occasions) ? item.occasions : [];
     if (state.activeOccasion === "todos") return true;
     return occasions.includes(state.activeOccasion);
   });
 
-  // 2. Filtrar por categoria
   if (state.activeCategory !== "all") {
     filtered = filtered.filter((item) => item.category_id === state.activeCategory);
   }
 
-  // 3. Ordenar por preço
   if (state.sortBy === "price_asc") {
     filtered.sort((a, b) => Number(a.avg_price) - Number(b.avg_price));
   } else if (state.sortBy === "price_desc") {
@@ -298,7 +343,7 @@ function renderProductsGrid() {
 }
 
 // =====================================================================
-// MODAL DE DETALHES DO PRODUTO & FLUXO DE RESERVA
+// MODAL DE DETALHES DO PRODUTO & RESERVA + E-MAIL AUTOMÁTICO
 // =====================================================================
 function openProductModal(item) {
   state.selectedItem = item;
@@ -307,7 +352,6 @@ function openProductModal(item) {
   const remaining = Math.max(0, totalQty - reservedCount);
   const isReserved = remaining === 0;
 
-  // Galeria de fotos
   const photos = Array.isArray(item.photos) && item.photos.length > 0 ? item.photos : [PLACEHOLDER_IMG];
   const mainImg = document.getElementById("detail-main-img");
   const thumbsEl = document.getElementById("detail-thumbs");
@@ -337,9 +381,8 @@ function openProductModal(item) {
     thumbsEl.innerHTML = "";
   }
 
-  // Badges
   const badgesEl = document.getElementById("detail-badges");
-  let badgesHtml = "";
+  let badgesHtml = `<span class="badge badge-occasion">${escapeHtml(formatOccasionsList(item.occasions))}</span>`;
   if (isReserved) {
     badgesHtml += `<span class="badge badge-reserved">Já garantido</span>`;
   } else {
@@ -348,11 +391,9 @@ function openProductModal(item) {
   }
   badgesEl.innerHTML = badgesHtml;
 
-  // Título e preço
   document.getElementById("detail-title").textContent = item.name;
   document.getElementById("detail-price").textContent = `Preço médio: ~ ${formatPrice(item.avg_price)}`;
 
-  // Dica de dividir presente caro
   const splitBox = document.getElementById("detail-split-tip");
   if (item.can_split && !isReserved) {
     splitBox.classList.remove("hidden");
@@ -360,7 +401,6 @@ function openProductModal(item) {
     splitBox.classList.add("hidden");
   }
 
-  // Observações
   const notesBox = document.getElementById("detail-notes-box");
   if (item.notes && item.notes.trim() !== "") {
     document.getElementById("detail-notes").textContent = item.notes;
@@ -369,7 +409,6 @@ function openProductModal(item) {
     notesBox.classList.add("hidden");
   }
 
-  // Links de compra
   const linksBox = document.getElementById("detail-links-box");
   const linksList = document.getElementById("detail-links-list");
   const links = Array.isArray(item.links) ? item.links.filter((l) => l && l.url) : [];
@@ -389,10 +428,12 @@ function openProductModal(item) {
     linksBox.classList.add("hidden");
   }
 
-  // Controles de reserva
   const step1 = document.getElementById("reserve-step-1");
   const step2 = document.getElementById("reserve-step-2");
   const soldOut = document.getElementById("reserve-sold-out");
+
+  document.getElementById("reserve-email-input").value = localStorage.getItem("wishlist_guest_email") || "";
+  document.getElementById("reserve-name-input").value = localStorage.getItem("wishlist_guest_name") || "";
   document.getElementById("reserve-note-input").value = "";
 
   step2.classList.add("hidden");
@@ -407,24 +448,77 @@ function openProductModal(item) {
   openModal("modal-product");
 }
 
-async function confirmReservation() {
+async function sendAutomaticConfirmationEmail(item, guestEmail, guestName) {
+  if (!window.emailjs || !EMAILJS_PUBLIC_KEY) {
+    return false;
+  }
+
+  const links = Array.isArray(item.links) ? item.links.filter((l) => l && l.url) : [];
+  const linksText =
+    links.length > 0
+      ? links.map((l, i) => `${l.label || `Loja ${i + 1}`}: ${l.url}`).join("\n")
+      : "Sem link específico cadastrado (veja as observações acima).";
+
+  const templateParams = {
+    to_email: guestEmail,
+    guest_greeting: guestName ? `, ${guestName}` : "",
+    item_name: item.name,
+    occasions_text: formatOccasionsList(item.occasions),
+    item_price: `~ ${formatPrice(item.avg_price)}`,
+    item_notes: item.notes && item.notes.trim() !== "" ? item.notes : "Nenhuma observação adicional.",
+    item_links: linksText,
+    site_url: window.location.origin + window.location.pathname
+  };
+
+  try {
+    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+    return true;
+  } catch (err) {
+    console.error("Erro ao enviar e-mail automático:", err);
+    return false;
+  }
+}
+
+async function confirmReservation(e) {
+  e.preventDefault();
   if (!state.selectedItem) return;
+
   const btn = document.getElementById("btn-confirm-reserve");
+  const guestEmail = document.getElementById("reserve-email-input").value.trim().toLowerCase();
+  const guestName = document.getElementById("reserve-name-input").value.trim();
   const note = document.getElementById("reserve-note-input").value.trim();
+
+  if (!guestEmail) {
+    showToast("Por favor, informe seu e-mail.");
+    return;
+  }
 
   btn.disabled = true;
   btn.textContent = "Confirmando...";
 
   try {
+    const itemSnapshot = { ...state.selectedItem };
+
     const { error } = await sb.rpc("reserve_wishlist_item", {
-      p_item_id: state.selectedItem.id,
-      p_note: note
+      p_item_id: itemSnapshot.id,
+      p_note: note,
+      p_guest_email: guestEmail,
+      p_guest_name: guestName
     });
 
     if (error) throw error;
 
+    localStorage.setItem("wishlist_guest_email", guestEmail);
+    if (guestName) localStorage.setItem("wishlist_guest_name", guestName);
+
+    const emailSent = await sendAutomaticConfirmationEmail(itemSnapshot, guestEmail, guestName);
+
     closeModal("modal-product");
-    showToast("Presente reservado com sucesso! Muito obrigada!");
+    if (emailSent) {
+      showToast("Presente reservado! Enviamos os detalhes e links para o seu e-mail.");
+    } else {
+      showToast("Presente reservado! Você pode ver os links em 'Meus presentes'.");
+    }
     await loadAllData();
   } catch (err) {
     console.error(err);
@@ -433,6 +527,88 @@ async function confirmReservation() {
   } finally {
     btn.disabled = false;
     btn.textContent = "Confirmar que vou dar esse";
+  }
+}
+
+// =====================================================================
+// MODAL MEUS PRESENTES (CONSULTA POR E-MAIL DO CONVIDADO)
+// =====================================================================
+function openMyGiftsModal() {
+  const savedEmail = localStorage.getItem("wishlist_guest_email") || "";
+  const input = document.getElementById("my-gifts-email-input");
+  input.value = savedEmail;
+  document.getElementById("my-gifts-results").innerHTML = "";
+  openModal("modal-my-gifts");
+
+  if (savedEmail) {
+    fetchMyGifts(savedEmail);
+  }
+}
+
+async function fetchMyGifts(email) {
+  const resultsEl = document.getElementById("my-gifts-results");
+  const btn = document.getElementById("btn-search-my-gifts");
+
+  btn.disabled = true;
+  btn.textContent = "Buscando...";
+  resultsEl.innerHTML = `<p class="modal-subtitle">Buscando suas reservas...</p>`;
+
+  try {
+    const { data, error } = await sb.rpc("get_my_reservations", {
+      p_email: email
+    });
+
+    if (error) throw error;
+
+    localStorage.setItem("wishlist_guest_email", email.trim().toLowerCase());
+
+    if (!data || data.length === 0) {
+      resultsEl.innerHTML = `<p class="modal-subtitle">Nenhum presente reservado encontrado para este e-mail.</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = data
+      .map((row) => {
+        const thumb =
+          Array.isArray(row.photos) && row.photos.length > 0 ? row.photos[0] : PLACEHOLDER_IMG;
+        const links = Array.isArray(row.links) ? row.links.filter((l) => l && l.url) : [];
+        const linksHtml =
+          links.length > 0
+            ? `<div class="links-list" style="margin-top: 8px;">
+                ${links
+                  .map(
+                    (l, idx) => `
+                    <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="store-link-btn">
+                      <span>${escapeHtml(l.label || `Opção de loja ${idx + 1}`)}</span>
+                      <span>Abrir link ↗</span>
+                    </a>`
+                  )
+                  .join("")}
+               </div>`
+            : "";
+
+        return `
+          <div class="my-gift-card">
+            <img src="${escapeHtml(thumb)}" alt="${escapeHtml(row.item_name)}" class="my-gift-thumb" />
+            <div class="my-gift-body">
+              <h4>${escapeHtml(row.item_name)}</h4>
+              <div class="my-gift-meta">
+                <span class="badge badge-occasion">${escapeHtml(formatOccasionsList(row.occasions))}</span>
+                <span style="font-size: 0.84rem; color: var(--text-muted);">Preço médio: ~ ${formatPrice(row.avg_price)}</span>
+              </div>
+              ${row.notes ? `<div class="my-gift-notes">${escapeHtml(row.notes)}</div>` : ""}
+              ${linksHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    console.error(err);
+    resultsEl.innerHTML = `<p class="error-text">Erro ao consultar reservas. Tente novamente.</p>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Consultar";
   }
 }
 
@@ -523,7 +699,6 @@ async function handleAdminLogout() {
   showToast("Você saiu do painel.");
 }
 
-// --- CRUD de Presentes ---
 function populateCategorySelect() {
   const select = document.getElementById("prod-category");
   select.innerHTML = state.categories
@@ -697,7 +872,7 @@ async function handleSaveProduct(e) {
     await loadAllData();
   } catch (err) {
     console.error(err);
-    showToast("Erro ao salvar o presente. Verifique as permissões do Supabase.");
+    showToast(`Erro ao salvar: ${err.message}`);
   } finally {
     btn.disabled = false;
     btn.textContent = "Salvar Presente";
@@ -754,11 +929,10 @@ function renderAdminProductsList() {
   });
 }
 
-// --- Aba "Já ganhei" ---
 async function loadReservationsForAdmin() {
   const { data, error } = await sb
     .from("wishlist_reservations")
-    .select("*, wishlist_items(name, photos)")
+    .select("*, wishlist_items(name)")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -814,7 +988,6 @@ async function loadReservationsForAdmin() {
   });
 }
 
-// --- Gerenciar Categorias ---
 function renderAdminCategories() {
   const listEl = document.getElementById("admin-categories-list");
   listEl.innerHTML = state.categories
@@ -871,7 +1044,6 @@ async function handleAddCategory(e) {
   }
 }
 
-// --- Configurações Pix & Medidas ---
 function addPreferenceRow(label = "", value = "") {
   const container = document.getElementById("admin-preferences-container");
   const row = document.createElement("div");
@@ -920,7 +1092,6 @@ async function handleSaveSettings(e) {
     .upsert(payload, { onConflict: "id" });
 
   if (error) {
-    console.error("Erro detalhado settings:", error);
     showToast(`Erro: ${error.message}`);
   } else {
     showToast("Configurações e medidas atualizadas!");
@@ -932,7 +1103,6 @@ async function handleSaveSettings(e) {
 // EVENTOS DA INTERFACE
 // =====================================================================
 function bindUIEvents() {
-  // Copiar Pix
   document.getElementById("btn-copy-pix").addEventListener("click", async () => {
     const key = state.settings.pix_key;
     if (!key) return;
@@ -945,7 +1115,6 @@ function bindUIEvents() {
     }, 2500);
   });
 
-  // Abas de Ocasiões
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -955,16 +1124,20 @@ function bindUIEvents() {
     });
   });
 
-  // Ordenar Preço
   document.getElementById("sort-select").addEventListener("change", (e) => {
     state.sortBy = e.target.value;
     renderProductsGrid();
   });
 
-  // Abrir Medidas e Gostos
+  document.getElementById("btn-open-my-gifts").addEventListener("click", openMyGiftsModal);
+  document.getElementById("my-gifts-search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("my-gifts-email-input").value.trim();
+    if (email) fetchMyGifts(email);
+  });
+
   document.getElementById("btn-open-preferences").addEventListener("click", openPreferencesModal);
 
-  // Fluxo de Reserva no Modal
   document.getElementById("btn-start-reserve").addEventListener("click", () => {
     document.getElementById("reserve-step-1").classList.add("hidden");
     document.getElementById("reserve-step-2").classList.remove("hidden");
@@ -975,19 +1148,16 @@ function bindUIEvents() {
     document.getElementById("reserve-step-1").classList.remove("hidden");
   });
 
-  document.getElementById("btn-confirm-reserve").addEventListener("click", confirmReservation);
+  document.getElementById("reserve-step-2").addEventListener("submit", confirmReservation);
 
-  // Abrir Admin
   document.getElementById("btn-open-admin").addEventListener("click", () => {
     resetProductForm();
     openModal("modal-admin");
   });
 
-  // Login / Logout Admin
   document.getElementById("admin-login-form").addEventListener("submit", handleAdminLogin);
   document.getElementById("btn-admin-logout").addEventListener("click", handleAdminLogout);
 
-  // Abas internas do Admin
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1001,7 +1171,6 @@ function bindUIEvents() {
     });
   });
 
-  // Toggle Quantidade Máxima
   document.getElementById("prod-qty-type").addEventListener("change", (e) => {
     const group = document.getElementById("prod-max-qty-group");
     if (e.target.value === "multiple") {
@@ -1011,7 +1180,6 @@ function bindUIEvents() {
     }
   });
 
-  // Formulários Admin
   document.getElementById("btn-add-link-row").addEventListener("click", () => addLinkRow());
   document.getElementById("product-form").addEventListener("submit", handleSaveProduct);
   document.getElementById("btn-cancel-edit-product").addEventListener("click", resetProductForm);
@@ -1019,7 +1187,6 @@ function bindUIEvents() {
   document.getElementById("btn-add-pref-row").addEventListener("click", () => addPreferenceRow());
   document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
 
-  // Fechar Modais
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
   });
@@ -1046,7 +1213,7 @@ function showToast(msg) {
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => {
     toast.classList.add("hidden");
-  }, 3400);
+  }, 3800);
 }
 
 function escapeHtml(str) {

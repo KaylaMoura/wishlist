@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishlist — Lista de Presentes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho Principal -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-title-block">
+        <h1>Wishlist</h1>
+        <p class="subtitle">Bem-vindos à minha lista de presentes</p>
+      </div>
+
+      <!-- Cards Minimalistas de Contagem Regressiva -->
+      <div class="countdown-group">
+        <!-- Card Natal -->
+        <div class="countdown-card countdown-natal" aria-label="Contagem regressiva para o Natal">
+          <div class="countdown-card-header">
+            <span class="countdown-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+              </svg>
+            </span>
+            <span class="countdown-title">Natal</span>
+            <span class="countdown-date-tag">25/12</span>
+          </div>
+          <div class="countdown-units" id="countdown-natal">
+            <div class="time-box"><strong id="natal-days">--</strong><span>Dias</span></div>
+            <div class="time-box"><strong id="natal-hours">--</strong><span>Horas</span></div>
+            <div class="time-box"><strong id="natal-mins">--</strong><span>Min</span></div>
+            <div class="time-box"><strong id="natal-secs">--</strong><span>Seg</span></div>
+          </div>
+        </div>
+
+        <!-- Card Aniversário -->
+        <div class="countdown-card countdown-bday" aria-label="Contagem regressiva para o meu aniversário">
+          <div class="countdown-card-header">
+            <span class="countdown-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"></path>
+                <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"></path>
+                <path d="M2 21h20"></path>
+                <path d="M7 8v3"></path>
+                <path d="M12 8v3"></path>
+                <path d="M17 8v3"></path>
+                <path d="M7 4h.01"></path>
+                <path d="M12 4h.01"></path>
+                <path d="M17 4h.01"></path>
+              </svg>
+            </span>
+            <span class="countdown-title">Meu Aniversário</span>
+            <span class="countdown-date-tag">28/02</span>
+          </div>
+          <div class="countdown-units" id="countdown-bday">
+            <div class="time-box"><strong id="bday-days">--</strong><span>Dias</span></div>
+            <div class="time-box"><strong id="bday-hours">--</strong><span>Horas</span></div>
+            <div class="time-box"><strong id="bday-mins">--</strong><span>Min</span></div>
+            <div class="time-box"><strong id="bday-secs">--</strong><span>Seg</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Faixa Fixa do Pix -->
+    <section class="pix-banner" aria-label="Contribuição via Pix">
+      <div class="pix-info">
+        <p id="pix-banner-text">Caso queira ajudar com alguma quantia em dinheiro ou me presentear com qualquer valor simbólico via Pix:</p>
+        <code class="pix-key-display" id="pix-key-text">Carregando chave Pix...</code>
+      </div>
+      <button type="button" class="btn btn-navy btn-pix" id="btn-copy-pix">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="btn-copy-pix-label">Copiar chave Pix</span>
+      </button>
+    </section>
+
+    <!-- Barra de Navegação por Datas + Botão Compacto de Medidas + Ordenação -->
+    <section class="toolbar-section">
+      <nav class="occasion-tabs" aria-label="Filtrar por ocasião">
+        <button type="button" class="tab-btn active" data-occasion="todos">Todos</button>
+        <button type="button" class="tab-btn" data-occasion="natal">Natal &amp; Ano Novo</button>
+        <button type="button" class="tab-btn" data-occasion="aniversario">Meu Aniversário</button>
+        <button type="button" class="tab-btn" data-occasion="sem_data">Sem data específica</button>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn-compact-outline" id="btn-open-preferences">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          Minhas medidas e gostos
+        </button>
+
+        <div class="sort-wrapper">
+          <label for="sort-select" class="sr-only">Ordenar por preço</label>
+          <select id="sort-select" class="compact-select">
+            <option value="default">Ordenar: Padrão</option>
+            <option value="price_asc">Menor preço</option>
+            <option value="price_desc">Maior preço</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pílulas de Categorias -->
+    <section class="categories-bar" id="categories-bar" aria-label="Filtrar por categoria">
+      <!-- Renderizado via JS -->
+    </section>
+
+    <!-- Grade de Produtos -->
+    <section class="products-section">
+      <div id="loading-state" class="state-message">Carregando lista de presentes...</div>
+      <div id="empty-state" class="state-message hidden">Nenhum presente encontrado nessa combinação de filtros.</div>
+      <div class="products-grid" id="products-grid">
+        <!-- Cards renderizados via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Discreto com Acesso Admin -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Wishlist pessoal • Atualizada em tempo real</p>
+      <button type="button" class="btn-admin-link" id="btn-open-admin">Área Admin</button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: DETALHES DO PRODUTO & RESERVA
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-product" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+    <div class="modal-box modal-product-box">
+      <button type="button" class="modal-close" data-close-modal="modal-product" aria-label="Fechar janela">&times;</button>
+
+      <div class="product-detail-layout">
+        <!-- Galeria de Fotos -->
+        <div class="product-gallery">
+          <div class="main-photo-frame" id="detail-photo-frame">
+            <img id="detail-main-img" src="" alt="" />
+          </div>
+          <div class="photo-thumbs" id="detail-thumbs"></div>
+        </div>
+
+        <!-- Informações e Ações -->
+        <div class="product-detail-info">
+          <div class="detail-badges" id="detail-badges"></div>
+          <h2 id="detail-title">Nome do Produto</h2>
+          <p class="detail-price" id="detail-price">Preço médio: ~ R$ 0,00</p>
+
+          <!-- Dica para dividir presente caro (condicional) -->
+          <div class="split-tip-box hidden" id="detail-split-tip">
+            <strong>Dica:</strong> Como este é um presente de valor mais alto, você também pode reservá-lo e chamar outra pessoa para dividir com você!
+          </div>
+
+          <!-- Observações específicas -->
+          <div class="detail-notes-box hidden" id="detail-notes-box">
+            <h3>Observações</h3>
+            <p id="detail-notes"></p>
+          </div>
+
+          <!-- Links de Compra -->
+          <div class="detail-links-box hidden" id="detail-links-box">
+            <h3>Onde encontrar</h3>
+            <div class="links-list" id="detail-links-list"></div>
+          </div>
+
+          <!-- Área de Reserva -->
+          <div class="reservation-area" id="reservation-area">
+            <!-- Passo 1: Botão inicial -->
+            <div id="reserve-step-1">
+              <button type="button" class="btn btn-navy btn-full" id="btn-start-reserve">Vou dar esse!</button>
+            </div>
+
+            <!-- Passo 2: Confirmação + Aviso + Bilhetinho -->
+            <div id="reserve-step-2" class="reserve-confirm-panel hidden">
+              <div class="reserve-warning">
+                <strong>Atenção antes de confirmar:</strong>
+                <p>Ao confirmar, este presente ficará indisponível para outras pessoas. <strong>Caso você desista de dar este presente depois de confirmar, por favor me avise</strong> para que eu possa colocá-lo de volta no site.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="reserve-note-input">Deixar um bilhetinho virtual (opcional):</label>
+                <textarea id="reserve-note-input" rows="3" placeholder="Escreva uma mensagem carinhosa se quiser..."></textarea>
+              </div>
+
+              <div class="reserve-confirm-actions">
+                <button type="button" class="btn btn-outline" id="btn-cancel-reserve">Voltar</button>
+                <button type="button" class="btn btn-navy" id="btn-confirm-reserve">Confirmar que vou dar esse</button>
+              </div>
+            </div>
+
+            <!-- Estado já reservado -->
+            <div id="reserve-sold-out" class="sold-out-notice hidden">
+              Este presente já foi garantido por alguém!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: MINHAS MEDIDAS E GOSTOS
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-preferences" role="dialog" aria-modal="true" aria-labelledby="modal-pref-title">
+    <div class="modal-box modal-small">
+      <button type="button" class="modal-close" data-close-modal="modal-preferences" aria-label="Fechar janela">&times;</button>
+      <h2 id="modal-pref-title">Minhas medidas e gostos</h2>
+      <p class="modal-subtitle">Um guia rápido caso queira acertar no tamanho ou na cor.</p>
+      <div class="preferences-list" id="preferences-list">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: ÁREA DO ADMINISTRADOR
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-admin" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
+    <div class="modal-box modal-admin-box">
+      <button type="button" class="modal-close" data-close-modal="modal-admin" aria-label="Fechar painel">&times;</button>
+
+      <!-- Tela de Login Admin -->
+      <div id="admin-login-view">
+        <h2 id="modal-admin-title">Acesso Administrativo</h2>
+        <p class="modal-subtitle">Entre com seu e-mail e senha cadastrados no Supabase.</p>
+        <form id="admin-login-form" class="admin-form">
+          <div class="form-group">
+            <label for="admin-email">E-mail</label>
+            <input type="email" id="admin-email" required placeholder="seu@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Senha</label>
+            <input type="password" id="admin-password" required placeholder="••••••••" />
+          </div>
+          <p id="admin-login-error" class="error-text hidden"></p>
+          <button type="submit" class="btn btn-navy btn-full" id="btn-admin-login-submit">Entrar no Painel</button>
+        </form>
+      </div>
+
+      <!-- Painel Logado -->
+      <div id="admin-dashboard-view" class="hidden">
+        <div class="admin-header">
+          <div>
+            <h2>Painel de Controle</h2>
+            <p class="modal-subtitle">Gerencie seus presentes, reservas, categorias e preferências.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-admin-logout">Sair</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" data-admin-tab="items">Presentes</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="won">Já ganhei (<span id="won-count-badge">0</span>)</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="categories">Categorias</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="settings">Pix &amp; Medidas</button>
+        </div>
+
+        <!-- ABA ADMIN 1: PRODUTOS -->
+        <div class="admin-panel-content" id="admin-tab-items">
+          <div class="admin-split-grid">
+            <!-- Formulário de Cadastro / Edição -->
+            <form id="product-form" class="admin-card-form">
+              <h3 id="product-form-heading">Adicionar novo presente</h3>
+              <input type="hidden" id="prod-id" />
+
+              <div class="form-group">
+                <label for="prod-name">Nome do presente *</label>
+                <input type="text" id="prod-name" required placeholder="Ex: Sérum Facial Niacinamida" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="prod-price">Preço médio (R$) *</label>
+                  <input type="number" id="prod-price" step="0.01" min="0" required placeholder="89.90" />
+                </div>
+                <div class="form-group">
+                  <label for="prod-category">Categoria *</label>
+                  <select id="prod-category" required></select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Onde este item vai aparecer? *</label>
+                <div class="checkbox-group">
+                  <label class="check-label"><input type="checkbox" name="prod-occasion" value="natal" /> Natal &amp; Ano Novo</label>
+                  <label class="check-label"><input type="checkbox" name="prod-occasion" value="aniversario" /> Meu Aniversário</label>
+                  <label class="check-label"><input type="checkbox" name="prod-occasion" value="sem_data" /> Sem data específica</label>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="prod-qty-type">Tipo de disponibilidade</label>
+                  <select id="prod-qty-type">
+                    <option value="single">Item único (apenas 1)</option>
+                    <option value="multiple">Por quantidade (posso ganhar mais de 1)</option>
+                  </select>
+                </div>
+                <div class="form-group hidden" id="prod-max-qty-group">
+                  <label for="prod-max-qty">Quantidade máxima</label>
+                  <input type="number" id="prod-max-qty" min="2" max="99" value="2" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Destaques opcionais</label>
+                <div class="checkbox-group">
+                  <label class="check-label"><input type="checkbox" id="prod-priority" /> Selo "Quero muito ⭐"</label>
+                  <label class="check-label"><input type="checkbox" id="prod-can-split" /> Exibir dica de "Dividir presente caro"</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-photos-input">Fotos do produto (selecione do computador)</label>
+                <input type="file" id="prod-photos-input" accept="image/*" multiple />
+                <div class="admin-existing-photos" id="admin-existing-photos"></div>
+              </div>
+
+              <div class="form-group">
+                <label>Links de compra (opcional — pode colocar mais de um)</label>
+                <div id="admin-links-container" class="dynamic-links-list"></div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-add-link-row">+ Adicionar link</button>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-notes">Observações (cor, tamanho, loja física, se pode outra marca...)</label>
+                <textarea id="prod-notes" rows="2" placeholder="Ex: Tamanho M. Caso não ache no link, pode ser parecido nessa cor."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-navy" id="btn-save-product">Salvar Presente</button>
+                <button type="button" class="btn btn-outline hidden" id="btn-cancel-edit-product">Cancelar Edição</button>
+              </div>
+            </form>
+
+            <!-- Lista de Itens Cadastrados -->
+            <div class="admin-list-column">
+              <h3>Itens cadastrados</h3>
+              <div id="admin-products-list" class="admin-items-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA ADMIN 2: JÁ GANHEI -->
+        <div class="admin-panel-content hidden" id="admin-tab-won">
+          <h3>Presentes reservados e bilhetinhos</h3>
+          <p class="modal-subtitle">Se alguém desistir de dar o presente e te avisar, clique em "Desfazer reserva" para ele voltar a ficar colorido e disponível no site.</p>
+          <div id="admin-won-list" class="admin-won-list"></div>
+        </div>
+
+        <!-- ABA ADMIN 3: CATEGORIAS -->
+        <div class="admin-panel-content hidden" id="admin-tab-categories">
+          <h3>Gerenciar Categorias</h3>
+          <form id="category-form" class="inline-add-form">
+            <input type="text" id="new-category-name" required placeholder="Nome da nova categoria..." />
+            <button type="submit" class="btn btn-navy">Adicionar</button>
+          </form>
+          <div id="admin-categories-list" class="admin-categories-list"></div>
+        </div>
+
+        <!-- ABA ADMIN 4: PIX & MEDIDAS -->
+        <div class="admin-panel-content hidden" id="admin-tab-settings">
+          <form id="settings-form" class="admin-card-form">
+            <h3>Configurações da Faixa Pix</h3>
+            <div class="form-group">
+              <label for="set-pix-message">Texto da faixa Pix</label>
+              <input type="text" id="set-pix-message" required />
+            </div>
+            <div class="form-group">
+              <label for="set-pix-key">Sua chave Pix</label>
+              <input type="text" id="set-pix-key" required placeholder="CPF, e-mail, telefone ou chave aleatória" />
+            </div>
+
+            <hr class="divider" />
+
+            <h3>Minhas medidas e gostos</h3>
+            <p class="modal-subtitle">Edite os campos que aparecem quando alguém clica em "Minhas medidas e gostos".</p>
+            <div id="admin-preferences-container" class="dynamic-links-list"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-add-pref-row">+ Adicionar linha</button>
+
+            <div class="form-actions" style="margin-top: 1.25rem;">
+              <button type="submit" class="btn btn-navy">Salvar Configurações</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>

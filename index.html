@@ -11,28 +11,62 @@
 </head>
 <body>
   <!-- =========================================================
-       TELA INICIAL OBRIGATÓRIA DE CADASTRO DO VISITANTE
+       TELA 1: PÁGINA INICIAL DE CADASTRO / ENTRADA
        ========================================================= -->
   <div id="guest-gate" class="guest-gate hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="guest-gate-card">
       <div class="gate-brand">
         <span class="gate-eyebrow">Lista de Presentes</span>
         <h1 id="gate-title">Wishlist</h1>
-        <p>Bem-vindos à minha lista de presentes! Antes de entrar, faça seu cadastro rápido para que seus presentes reservados fiquem salvos no seu perfil e no seu e-mail.</p>
+        <p>Bem-vindos à minha lista de presentes! Crie seu cadastro rápido ou entre com seu e-mail para acessar a lista.</p>
       </div>
 
-      <form id="guest-gate-form" class="gate-form">
+      <!-- Seletor: Criar cadastro vs Já tenho cadastro -->
+      <div class="gate-tabs" role="tablist">
+        <button type="button" class="gate-tab-btn active" data-gate-mode="register" role="tab" aria-selected="true">
+          Criar cadastro
+        </button>
+        <button type="button" class="gate-tab-btn" data-gate-mode="login" role="tab" aria-selected="false">
+          Já tenho cadastro
+        </button>
+      </div>
+
+      <!-- Formulário: Criar cadastro -->
+      <form id="gate-register-form" class="gate-form">
         <div class="form-group">
-          <label for="gate-email-input">Seu e-mail *</label>
-          <input type="email" id="gate-email-input" required placeholder="seuemail@exemplo.com" autocomplete="email" />
+          <label for="gate-reg-email">Seu e-mail *</label>
+          <input type="email" id="gate-reg-email" required placeholder="seuemail@exemplo.com" autocomplete="email" />
         </div>
 
         <div class="form-group">
-          <label for="gate-name-input">Seu nome <span class="label-hint">(opcional — deixe em branco se quiser manter surpresa)</span></label>
-          <input type="text" id="gate-name-input" placeholder="Ex: Tia Cíntia" autocomplete="name" />
+          <label for="gate-reg-name">Seu nome <span class="label-hint">(opcional)</span></label>
+          <input type="text" id="gate-reg-name" placeholder="Ex: Tia Cíntia" autocomplete="name" />
         </div>
 
-        <button type="submit" class="btn btn-navy btn-full btn-lg">Entrar na lista de presentes</button>
+        <label class="anon-checkbox-box" for="gate-reg-anon">
+          <input type="checkbox" id="gate-reg-anon" />
+          <span>Quero ficar anônimo(a)</span>
+        </label>
+
+        <div class="gate-obs-card">
+          <strong>OBS:</strong> Eu não tenho acesso ao seu e-mail. Ele serve apenas para registrar os presentes que você reservar, enviar o resumo automático com os links para você e permitir que você acesse sua lista depois — mesmo se escolher ficar anônimo(a).
+        </div>
+
+        <button type="submit" class="btn btn-navy btn-full btn-lg">Criar cadastro e entrar</button>
+      </form>
+
+      <!-- Formulário: Já tenho cadastro -->
+      <form id="gate-login-form" class="gate-form hidden">
+        <div class="form-group">
+          <label for="gate-login-email">E-mail cadastrado *</label>
+          <input type="email" id="gate-login-email" required placeholder="seuemail@exemplo.com" autocomplete="email" />
+        </div>
+
+        <div class="gate-obs-card">
+          Digite o mesmo e-mail que você usou antes para acessar a lista e ver os presentes que você já reservou no seu perfil.
+        </div>
+
+        <button type="submit" class="btn btn-navy btn-full btn-lg">Entrar na lista</button>
       </form>
 
       <div class="gate-footer">
@@ -42,13 +76,13 @@
   </div>
 
   <!-- =========================================================
-       CONTEÚDO PRINCIPAL DO SITE
+       TELA 2: PÁGINA PRINCIPAL DA WISHLIST
        ========================================================= -->
-  <div id="app-shell">
+  <div id="app-shell" class="hidden">
     <!-- Cabeçalho Principal -->
     <header class="site-header">
       <div class="container">
-        <!-- Linha Superior: Título à esquerda + Perfil no topo direito -->
+        <!-- Linha Superior: Boas-vindas à esquerda + Perfil no canto superior direito -->
         <div class="header-top-bar">
           <div class="header-title-block">
             <h1>Wishlist</h1>
@@ -69,7 +103,7 @@
           </button>
         </div>
 
-        <!-- Linha Inferior do Cabeçalho: Contagens Regressivas -->
+        <!-- Contagens Regressivas abaixo das boas-vindas -->
         <div class="countdown-group">
           <div class="countdown-card countdown-natal" aria-label="Contagem regressiva para o Natal">
             <div class="countdown-card-header">
@@ -126,7 +160,7 @@
       <section class="pix-banner" aria-label="Contribuição via Pix">
         <div class="pix-info">
           <p id="pix-banner-text">Caso queira ajudar com alguma quantia em dinheiro ou me presentear com qualquer valor simbólico via Pix:</p>
-          <code class="pix-key-display" id="pix-key-text">Carregando chave Pix...</code>
+          <code class="pix-key-display" id="pix-key-text">...</code>
         </div>
         <button type="button" class="btn btn-navy btn-pix" id="btn-copy-pix">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -232,7 +266,7 @@
               </div>
 
               <div class="registered-as-box">
-                <span>Reservando com seu cadastro:</span>
+                <span>Reservando como:</span>
                 <strong id="reserve-summary-user">seuemail@exemplo.com</strong>
               </div>
 
@@ -263,9 +297,8 @@
     <div class="modal-box modal-medium">
       <button type="button" class="modal-close" data-close-modal="modal-profile" aria-label="Fechar janela">&times;</button>
       <h2 id="modal-profile-title">Meu Perfil</h2>
-      <p class="modal-subtitle">Aqui ficam salvos todos os presentes que você reservou, junto com a data e os links para compra.</p>
+      <p class="modal-subtitle">Aqui ficam salvos todos os presentes que você reservou, junto com os links para compra.</p>
 
-      <!-- Cartão de Identificação do Perfil -->
       <div class="profile-summary-card">
         <div class="profile-summary-left">
           <div class="profile-avatar-large" aria-hidden="true">
@@ -275,11 +308,11 @@
             </svg>
           </div>
           <div>
-            <strong id="profile-modal-name">Convidado(a)</strong>
+            <strong id="profile-modal-name">Anônimo(a)</strong>
             <div id="profile-modal-email" class="profile-modal-email">email@exemplo.com</div>
           </div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-switch-guest">Trocar e-mail</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-switch-guest">Sair / Trocar conta</button>
       </div>
 
       <h3 class="profile-section-heading">Meus presentes reservados</h3>

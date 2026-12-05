@@ -34,6 +34,10 @@ let state = {
     pix_message: "Caso queira ajudar com alguma quantia em dinheiro ou me presentear com qualquer valor simbólico via Pix:",
     preferences_json: []
   },
+  guest: {
+    email: localStorage.getItem("wishlist_guest_email") || "",
+    name: localStorage.getItem("wishlist_guest_name") || ""
+  },
   activeOccasion: "todos",
   activeCategory: "all",
   sortBy: "default",
@@ -58,15 +62,77 @@ const PLACEHOLDER_IMG =
   );
 
 // =====================================================================
-// INICIALIZAÇÃO
+// INICIALIZAÇÃO & CONTROLE DE CADASTRO OBRIGATÓRIO
 // =====================================================================
 document.addEventListener("DOMContentLoaded", async () => {
   startCountdowns();
   bindUIEvents();
+  enforceGuestRegistrationGate();
   await checkAuthSession();
   await loadAllData();
   subscribeRealtime();
 });
+
+function enforceGuestRegistrationGate() {
+  const gate = document.getElementById("guest-gate");
+  const appShell = document.getElementById("app-shell");
+
+  if (!state.guest.email) {
+    gate.classList.remove("hidden");
+    appShell.classList.add("hidden");
+  } else {
+    gate.classList.add("hidden");
+    appShell.classList.remove("hidden");
+    updateHeaderProfileDisplay();
+  }
+}
+
+function updateHeaderProfileDisplay() {
+  const nameEl = document.getElementById("header-profile-name");
+  if (state.guest.name) {
+    nameEl.textContent = state.guest.name;
+  } else if (state.guest.email) {
+    nameEl.textContent = state.guest.email.split("@")[0];
+  } else {
+    nameEl.textContent = "Meu Perfil";
+  }
+}
+
+function handleGuestGateSubmit(e) {
+  e.preventDefault();
+  const email = document.getElementById("gate-email-input").value.trim().toLowerCase();
+  const name = document.getElementById("gate-name-input").value.trim();
+
+  if (!email) {
+    showToast("Por favor, preencha seu e-mail.");
+    return;
+  }
+
+  state.guest.email = email;
+  state.guest.name = name;
+
+  localStorage.setItem("wishlist_guest_email", email);
+  if (name) {
+    localStorage.setItem("wishlist_guest_name", name);
+  } else {
+    localStorage.removeItem("wishlist_guest_name");
+  }
+
+  enforceGuestRegistrationGate();
+  showToast("Cadastro concluído! Bem-vindo(a) à lista.");
+}
+
+function handleSwitchGuestAccount() {
+  localStorage.removeItem("wishlist_guest_email");
+  localStorage.removeItem("wishlist_guest_name");
+  state.guest.email = "";
+  state.guest.name = "";
+
+  document.getElementById("gate-email-input").value = "";
+  document.getElementById("gate-name-input").value = "";
+  closeModal("modal-profile");
+  enforceGuestRegistrationGate();
+}
 
 // =====================================================================
 // CONTAGENS REGRESSIVAS (NATAL 25/12 E ANIVERSÁRIO 28/02)
@@ -432,8 +498,10 @@ function openProductModal(item) {
   const step2 = document.getElementById("reserve-step-2");
   const soldOut = document.getElementById("reserve-sold-out");
 
-  document.getElementById("reserve-email-input").value = localStorage.getItem("wishlist_guest_email") || "";
-  document.getElementById("reserve-name-input").value = localStorage.getItem("wishlist_guest_name") || "";
+  const summaryUser = document.getElementById("reserve-summary-user");
+  summaryUser.textContent = state.guest.name
+    ? `${state.guest.name} (${state.guest.email})`
+    : state.guest.email;
   document.getElementById("reserve-note-input").value = "";
 
   step2.classList.add("hidden");
@@ -483,15 +551,14 @@ async function confirmReservation(e) {
   e.preventDefault();
   if (!state.selectedItem) return;
 
-  const btn = document.getElementById("btn-confirm-reserve");
-  const guestEmail = document.getElementById("reserve-email-input").value.trim().toLowerCase();
-  const guestName = document.getElementById("reserve-name-input").value.trim();
-  const note = document.getElementById("reserve-note-input").value.trim();
-
-  if (!guestEmail) {
-    showToast("Por favor, informe seu e-mail.");
+  if (!state.guest.email) {
+    closeModal("modal-product");
+    enforceGuestRegistrationGate();
     return;
   }
+
+  const btn = document.getElementById("btn-confirm-reserve");
+  const note = document.getElementById("reserve-note-input").value.trim();
 
   btn.disabled = true;
   btn.textContent = "Confirmando...";
@@ -502,22 +569,23 @@ async function confirmReservation(e) {
     const { error } = await sb.rpc("reserve_wishlist_item", {
       p_item_id: itemSnapshot.id,
       p_note: note,
-      p_guest_email: guestEmail,
-      p_guest_name: guestName
+      p_guest_email: state.guest.email,
+      p_guest_name: state.guest.name
     });
 
     if (error) throw error;
 
-    localStorage.setItem("wishlist_guest_email", guestEmail);
-    if (guestName) localStorage.setItem("wishlist_guest_name", guestName);
-
-    const emailSent = await sendAutomaticConfirmationEmail(itemSnapshot, guestEmail, guestName);
+    const emailSent = await sendAutomaticConfirmationEmail(
+      itemSnapshot,
+      state.guest.email,
+      state.guest.name
+    );
 
     closeModal("modal-product");
     if (emailSent) {
       showToast("Presente reservado! Enviamos os detalhes e links para o seu e-mail.");
     } else {
-      showToast("Presente reservado! Você pode ver os links em 'Meus presentes'.");
+      showToast("Presente reservado! Você pode ver os links em 'Meu Perfil'.");
     }
     await loadAllData();
   } catch (err) {
@@ -531,27 +599,25 @@ async function confirmReservation(e) {
 }
 
 // =====================================================================
-// MODAL MEUS PRESENTES (CONSULTA POR E-MAIL DO CONVIDADO)
+// MODAL MEU PERFIL & MEUS PRESENTES
 // =====================================================================
-function openMyGiftsModal() {
-  const savedEmail = localStorage.getItem("wishlist_guest_email") || "";
-  const input = document.getElementById("my-gifts-email-input");
-  input.value = savedEmail;
-  document.getElementById("my-gifts-results").innerHTML = "";
-  openModal("modal-my-gifts");
-
-  if (savedEmail) {
-    fetchMyGifts(savedEmail);
+function openProfileModal() {
+  if (!state.guest.email) {
+    enforceGuestRegistrationGate();
+    return;
   }
+
+  document.getElementById("profile-modal-name").textContent =
+    state.guest.name || "Convidado(a) (Modo surpresa)";
+  document.getElementById("profile-modal-email").textContent = state.guest.email;
+
+  openModal("modal-profile");
+  fetchMyGifts(state.guest.email);
 }
 
 async function fetchMyGifts(email) {
   const resultsEl = document.getElementById("my-gifts-results");
-  const btn = document.getElementById("btn-search-my-gifts");
-
-  btn.disabled = true;
-  btn.textContent = "Buscando...";
-  resultsEl.innerHTML = `<p class="modal-subtitle">Buscando suas reservas...</p>`;
+  resultsEl.innerHTML = `<p class="modal-subtitle">Carregando seus presentes reservados...</p>`;
 
   try {
     const { data, error } = await sb.rpc("get_my_reservations", {
@@ -560,10 +626,8 @@ async function fetchMyGifts(email) {
 
     if (error) throw error;
 
-    localStorage.setItem("wishlist_guest_email", email.trim().toLowerCase());
-
     if (!data || data.length === 0) {
-      resultsEl.innerHTML = `<p class="modal-subtitle">Nenhum presente reservado encontrado para este e-mail.</p>`;
+      resultsEl.innerHTML = `<p class="modal-subtitle">Você ainda não reservou nenhum presente. Quando clicar em "Vou dar esse!", ele aparecerá aqui com todos os links.</p>`;
       return;
     }
 
@@ -605,10 +669,7 @@ async function fetchMyGifts(email) {
       .join("");
   } catch (err) {
     console.error(err);
-    resultsEl.innerHTML = `<p class="error-text">Erro ao consultar reservas. Tente novamente.</p>`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Consultar";
+    resultsEl.innerHTML = `<p class="error-text">Erro ao carregar seus presentes. Tente novamente.</p>`;
   }
 }
 
@@ -1103,6 +1164,18 @@ async function handleSaveSettings(e) {
 // EVENTOS DA INTERFACE
 // =====================================================================
 function bindUIEvents() {
+  // Cadastro inicial obrigatório
+  document.getElementById("guest-gate-form").addEventListener("submit", handleGuestGateSubmit);
+  document.getElementById("btn-gate-open-admin").addEventListener("click", () => {
+    resetProductForm();
+    openModal("modal-admin");
+  });
+
+  // Perfil no topo direito
+  document.getElementById("btn-open-profile").addEventListener("click", openProfileModal);
+  document.getElementById("btn-switch-guest").addEventListener("click", handleSwitchGuestAccount);
+
+  // Pix
   document.getElementById("btn-copy-pix").addEventListener("click", async () => {
     const key = state.settings.pix_key;
     if (!key) return;
@@ -1115,6 +1188,7 @@ function bindUIEvents() {
     }, 2500);
   });
 
+  // Abas de ocasiões
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1124,20 +1198,16 @@ function bindUIEvents() {
     });
   });
 
+  // Ordenação
   document.getElementById("sort-select").addEventListener("change", (e) => {
     state.sortBy = e.target.value;
     renderProductsGrid();
   });
 
-  document.getElementById("btn-open-my-gifts").addEventListener("click", openMyGiftsModal);
-  document.getElementById("my-gifts-search-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const email = document.getElementById("my-gifts-email-input").value.trim();
-    if (email) fetchMyGifts(email);
-  });
-
+  // Minhas medidas e gostos
   document.getElementById("btn-open-preferences").addEventListener("click", openPreferencesModal);
 
+  // Reserva
   document.getElementById("btn-start-reserve").addEventListener("click", () => {
     document.getElementById("reserve-step-1").classList.add("hidden");
     document.getElementById("reserve-step-2").classList.remove("hidden");
@@ -1150,6 +1220,7 @@ function bindUIEvents() {
 
   document.getElementById("reserve-step-2").addEventListener("submit", confirmReservation);
 
+  // Admin
   document.getElementById("btn-open-admin").addEventListener("click", () => {
     resetProductForm();
     openModal("modal-admin");

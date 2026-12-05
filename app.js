@@ -36,7 +36,8 @@ let state = {
   },
   guest: {
     email: localStorage.getItem("wishlist_guest_email") || "",
-    name: localStorage.getItem("wishlist_guest_name") || ""
+    name: localStorage.getItem("wishlist_guest_name") || "",
+    anon: localStorage.getItem("wishlist_guest_anon") === "true"
   },
   activeOccasion: "todos",
   activeCategory: "all",
@@ -62,18 +63,18 @@ const PLACEHOLDER_IMG =
   );
 
 // =====================================================================
-// INICIALIZAÇÃO & CONTROLE DE CADASTRO OBRIGATÓRIO
+// INICIALIZAÇÃO & CONTROLE DAS DUAS TELAS (CADASTRO -> WISHLIST)
 // =====================================================================
 document.addEventListener("DOMContentLoaded", async () => {
   startCountdowns();
   bindUIEvents();
-  enforceGuestRegistrationGate();
+  syncScreenView();
   await checkAuthSession();
   await loadAllData();
   subscribeRealtime();
 });
 
-function enforceGuestRegistrationGate() {
+function syncScreenView() {
   const gate = document.getElementById("guest-gate");
   const appShell = document.getElementById("app-shell");
 
@@ -87,51 +88,81 @@ function enforceGuestRegistrationGate() {
   }
 }
 
+function getGuestDisplayLabel() {
+  if (state.guest.anon) return "Anônimo(a)";
+  if (state.guest.name) return state.guest.name;
+  if (state.guest.email) return state.guest.email.split("@")[0];
+  return "Meu Perfil";
+}
+
 function updateHeaderProfileDisplay() {
   const nameEl = document.getElementById("header-profile-name");
-  if (state.guest.name) {
-    nameEl.textContent = state.guest.name;
-  } else if (state.guest.email) {
-    nameEl.textContent = state.guest.email.split("@")[0];
-  } else {
-    nameEl.textContent = "Meu Perfil";
+  if (nameEl) {
+    nameEl.textContent = getGuestDisplayLabel();
   }
 }
 
-function handleGuestGateSubmit(e) {
+function saveGuestSession(email, name, anon) {
+  state.guest.email = email;
+  state.guest.name = anon ? "" : name;
+  state.guest.anon = Boolean(anon);
+
+  localStorage.setItem("wishlist_guest_email", state.guest.email);
+  localStorage.setItem("wishlist_guest_anon", String(state.guest.anon));
+  if (state.guest.name) {
+    localStorage.setItem("wishlist_guest_name", state.guest.name);
+  } else {
+    localStorage.removeItem("wishlist_guest_name");
+  }
+
+  syncScreenView();
+}
+
+function handleGateRegisterSubmit(e) {
   e.preventDefault();
-  const email = document.getElementById("gate-email-input").value.trim().toLowerCase();
-  const name = document.getElementById("gate-name-input").value.trim();
+  const email = document.getElementById("gate-reg-email").value.trim().toLowerCase();
+  const isAnon = document.getElementById("gate-reg-anon").checked;
+  const name = isAnon ? "" : document.getElementById("gate-reg-name").value.trim();
 
   if (!email) {
     showToast("Por favor, preencha seu e-mail.");
     return;
   }
 
-  state.guest.email = email;
-  state.guest.name = name;
-
-  localStorage.setItem("wishlist_guest_email", email);
-  if (name) {
-    localStorage.setItem("wishlist_guest_name", name);
-  } else {
-    localStorage.removeItem("wishlist_guest_name");
-  }
-
-  enforceGuestRegistrationGate();
-  showToast("Cadastro concluído! Bem-vindo(a) à lista.");
+  saveGuestSession(email, name, isAnon);
+  showToast("Cadastro criado! Bem-vindo(a) à Wishlist.");
 }
 
-function handleSwitchGuestAccount() {
+function handleGateLoginSubmit(e) {
+  e.preventDefault();
+  const email = document.getElementById("gate-login-email").value.trim().toLowerCase();
+
+  if (!email) {
+    showToast("Por favor, digite seu e-mail cadastrado.");
+    return;
+  }
+
+  saveGuestSession(email, "", false);
+  showToast("Bem-vindo(a) de volta!");
+}
+
+function handleLogoutGuest() {
   localStorage.removeItem("wishlist_guest_email");
   localStorage.removeItem("wishlist_guest_name");
+  localStorage.removeItem("wishlist_guest_anon");
+
   state.guest.email = "";
   state.guest.name = "";
+  state.guest.anon = false;
 
-  document.getElementById("gate-email-input").value = "";
-  document.getElementById("gate-name-input").value = "";
+  document.getElementById("gate-reg-email").value = "";
+  document.getElementById("gate-reg-name").value = "";
+  document.getElementById("gate-reg-name").disabled = false;
+  document.getElementById("gate-reg-anon").checked = false;
+  document.getElementById("gate-login-email").value = "";
+
   closeModal("modal-profile");
-  enforceGuestRegistrationGate();
+  syncScreenView();
 }
 
 // =====================================================================
@@ -154,6 +185,7 @@ function getNextTargetDate(monthZeroIndexed, day) {
 function updateSingleCountdown(monthZeroIndexed, day, ids, containerId) {
   const { target, isToday } = getNextTargetDate(monthZeroIndexed, day);
   const container = document.getElementById(containerId);
+  if (!container) return;
 
   if (isToday) {
     container.innerHTML = `<div class="time-box" style="grid-column: span 4; padding: 8px;"><strong>É hoje! 🎉</strong></div>`;
@@ -234,7 +266,7 @@ async function loadAllData() {
   } catch (err) {
     console.error("Erro ao carregar dados:", err);
   } finally {
-    loadingEl.classList.add("hidden");
+    if (loadingEl) loadingEl.classList.add("hidden");
   }
 }
 
@@ -499,9 +531,13 @@ function openProductModal(item) {
   const soldOut = document.getElementById("reserve-sold-out");
 
   const summaryUser = document.getElementById("reserve-summary-user");
-  summaryUser.textContent = state.guest.name
-    ? `${state.guest.name} (${state.guest.email})`
-    : state.guest.email;
+  if (state.guest.anon) {
+    summaryUser.textContent = `Anônimo(a) • ${state.guest.email}`;
+  } else if (state.guest.name) {
+    summaryUser.textContent = `${state.guest.name} (${state.guest.email})`;
+  } else {
+    summaryUser.textContent = state.guest.email;
+  }
   document.getElementById("reserve-note-input").value = "";
 
   step2.classList.add("hidden");
@@ -553,7 +589,7 @@ async function confirmReservation(e) {
 
   if (!state.guest.email) {
     closeModal("modal-product");
-    enforceGuestRegistrationGate();
+    syncScreenView();
     return;
   }
 
@@ -565,12 +601,13 @@ async function confirmReservation(e) {
 
   try {
     const itemSnapshot = { ...state.selectedItem };
+    const effectiveName = state.guest.anon ? "" : state.guest.name;
 
     const { error } = await sb.rpc("reserve_wishlist_item", {
       p_item_id: itemSnapshot.id,
       p_note: note,
       p_guest_email: state.guest.email,
-      p_guest_name: state.guest.name
+      p_guest_name: effectiveName
     });
 
     if (error) throw error;
@@ -578,7 +615,7 @@ async function confirmReservation(e) {
     const emailSent = await sendAutomaticConfirmationEmail(
       itemSnapshot,
       state.guest.email,
-      state.guest.name
+      effectiveName
     );
 
     closeModal("modal-product");
@@ -603,12 +640,19 @@ async function confirmReservation(e) {
 // =====================================================================
 function openProfileModal() {
   if (!state.guest.email) {
-    enforceGuestRegistrationGate();
+    syncScreenView();
     return;
   }
 
-  document.getElementById("profile-modal-name").textContent =
-    state.guest.name || "Convidado(a) (Modo surpresa)";
+  const nameEl = document.getElementById("profile-modal-name");
+  if (state.guest.anon) {
+    nameEl.textContent = "Anônimo(a)";
+  } else if (state.guest.name) {
+    nameEl.textContent = state.guest.name;
+  } else {
+    nameEl.textContent = "Convidado(a)";
+  }
+
   document.getElementById("profile-modal-email").textContent = state.guest.email;
 
   openModal("modal-profile");
@@ -1164,8 +1208,42 @@ async function handleSaveSettings(e) {
 // EVENTOS DA INTERFACE
 // =====================================================================
 function bindUIEvents() {
-  // Cadastro inicial obrigatório
-  document.getElementById("guest-gate-form").addEventListener("submit", handleGuestGateSubmit);
+  // Alternar abas da tela inicial (Criar cadastro vs Já tenho cadastro)
+  document.querySelectorAll(".gate-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".gate-tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+
+      const mode = btn.dataset.gateMode;
+      if (mode === "register") {
+        document.getElementById("gate-register-form").classList.remove("hidden");
+        document.getElementById("gate-login-form").classList.add("hidden");
+      } else {
+        document.getElementById("gate-register-form").classList.add("hidden");
+        document.getElementById("gate-login-form").classList.remove("hidden");
+      }
+    });
+  });
+
+  // Checkbox Anônimo
+  document.getElementById("gate-reg-anon").addEventListener("change", (e) => {
+    const nameInput = document.getElementById("gate-reg-name");
+    if (e.target.checked) {
+      nameInput.value = "";
+      nameInput.disabled = true;
+    } else {
+      nameInput.disabled = false;
+    }
+  });
+
+  // Submits da tela inicial
+  document.getElementById("gate-register-form").addEventListener("submit", handleGateRegisterSubmit);
+  document.getElementById("gate-login-form").addEventListener("submit", handleGateLoginSubmit);
+
   document.getElementById("btn-gate-open-admin").addEventListener("click", () => {
     resetProductForm();
     openModal("modal-admin");
@@ -1173,7 +1251,7 @@ function bindUIEvents() {
 
   // Perfil no topo direito
   document.getElementById("btn-open-profile").addEventListener("click", openProfileModal);
-  document.getElementById("btn-switch-guest").addEventListener("click", handleSwitchGuestAccount);
+  document.getElementById("btn-switch-guest").addEventListener("click", handleLogoutGuest);
 
   // Pix
   document.getElementById("btn-copy-pix").addEventListener("click", async () => {

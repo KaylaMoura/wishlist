@@ -20,7 +20,6 @@
 
       <!-- Cards Minimalistas de Contagem Regressiva -->
       <div class="countdown-group">
-        <!-- Card Natal -->
         <div class="countdown-card countdown-natal" aria-label="Contagem regressiva para o Natal">
           <div class="countdown-card-header">
             <span class="countdown-icon" aria-hidden="true">
@@ -42,7 +41,6 @@
           </div>
         </div>
 
-        <!-- Card Aniversário -->
         <div class="countdown-card countdown-bday" aria-label="Contagem regressiva para o meu aniversário">
           <div class="countdown-card-header">
             <span class="countdown-icon" aria-hidden="true">
@@ -88,7 +86,7 @@
       </button>
     </section>
 
-    <!-- Barra de Navegação por Datas + Botão Compacto de Medidas + Ordenação -->
+    <!-- Barra de Navegação por Datas + Botões Compactos + Ordenação -->
     <section class="toolbar-section">
       <nav class="occasion-tabs" aria-label="Filtrar por ocasião">
         <button type="button" class="tab-btn active" data-occasion="todos">Todos</button>
@@ -98,6 +96,17 @@
       </nav>
 
       <div class="toolbar-actions">
+        <button type="button" class="btn-compact-outline" id="btn-open-my-gifts">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+            <rect x="2" y="7" width="20" height="5"></rect>
+            <line x1="12" y1="22" x2="12" y2="7"></line>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+          </svg>
+          Meus presentes
+        </button>
+
         <button type="button" class="btn-compact-outline" id="btn-open-preferences">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
@@ -118,21 +127,17 @@
     </section>
 
     <!-- Pílulas de Categorias -->
-    <section class="categories-bar" id="categories-bar" aria-label="Filtrar por categoria">
-      <!-- Renderizado via JS -->
-    </section>
+    <section class="categories-bar" id="categories-bar" aria-label="Filtrar por categoria"></section>
 
     <!-- Grade de Produtos -->
     <section class="products-section">
       <div id="loading-state" class="state-message">Carregando lista de presentes...</div>
       <div id="empty-state" class="state-message hidden">Nenhum presente encontrado nessa combinação de filtros.</div>
-      <div class="products-grid" id="products-grid">
-        <!-- Cards renderizados via JS -->
-      </div>
+      <div class="products-grid" id="products-grid"></div>
     </section>
   </main>
 
-  <!-- Rodapé Discreto com Acesso Admin -->
+  <!-- Rodapé Discreto -->
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>Wishlist pessoal • Atualizada em tempo real</p>
@@ -143,12 +148,11 @@
   <!-- =========================================================
        MODAL 1: DETALHES DO PRODUTO & RESERVA
        ========================================================= -->
-  <div class="modal-backdrop hidden" id="modal-product" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+  <div class="modal-backdrop hidden" id="modal-product" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="modal-box modal-product-box">
       <button type="button" class="modal-close" data-close-modal="modal-product" aria-label="Fechar janela">&times;</button>
 
       <div class="product-detail-layout">
-        <!-- Galeria de Fotos -->
         <div class="product-gallery">
           <div class="main-photo-frame" id="detail-photo-frame">
             <img id="detail-main-img" src="" alt="" />
@@ -156,55 +160,57 @@
           <div class="photo-thumbs" id="detail-thumbs"></div>
         </div>
 
-        <!-- Informações e Ações -->
         <div class="product-detail-info">
           <div class="detail-badges" id="detail-badges"></div>
           <h2 id="detail-title">Nome do Produto</h2>
           <p class="detail-price" id="detail-price">Preço médio: ~ R$ 0,00</p>
 
-          <!-- Dica para dividir presente caro (condicional) -->
           <div class="split-tip-box hidden" id="detail-split-tip">
             <strong>Dica:</strong> Como este é um presente de valor mais alto, você também pode reservá-lo e chamar outra pessoa para dividir com você!
           </div>
 
-          <!-- Observações específicas -->
           <div class="detail-notes-box hidden" id="detail-notes-box">
             <h3>Observações</h3>
             <p id="detail-notes"></p>
           </div>
 
-          <!-- Links de Compra -->
           <div class="detail-links-box hidden" id="detail-links-box">
             <h3>Onde encontrar</h3>
             <div class="links-list" id="detail-links-list"></div>
           </div>
 
-          <!-- Área de Reserva -->
           <div class="reservation-area" id="reservation-area">
-            <!-- Passo 1: Botão inicial -->
             <div id="reserve-step-1">
               <button type="button" class="btn btn-navy btn-full" id="btn-start-reserve">Vou dar esse!</button>
             </div>
 
-            <!-- Passo 2: Confirmação + Aviso + Bilhetinho -->
-            <div id="reserve-step-2" class="reserve-confirm-panel hidden">
+            <form id="reserve-step-2" class="reserve-confirm-panel hidden">
               <div class="reserve-warning">
                 <strong>Atenção antes de confirmar:</strong>
                 <p>Ao confirmar, este presente ficará indisponível para outras pessoas. <strong>Caso você desista de dar este presente depois de confirmar, por favor me avise</strong> para que eu possa colocá-lo de volta no site.</p>
               </div>
 
               <div class="form-group">
-                <label for="reserve-note-input">Deixar um bilhetinho virtual (opcional):</label>
-                <textarea id="reserve-note-input" rows="3" placeholder="Escreva uma mensagem carinhosa se quiser..."></textarea>
+                <label for="reserve-email-input">Seu e-mail * <span class="label-hint">(para receber o resumo com os links e consultar em "Meus presentes")</span></label>
+                <input type="email" id="reserve-email-input" required placeholder="seuemail@exemplo.com" />
+              </div>
+
+              <div class="form-group">
+                <label for="reserve-name-input">Seu nome <span class="label-hint">(opcional — deixe em branco se quiser manter surpresa)</span></label>
+                <input type="text" id="reserve-name-input" placeholder="Ex: Tia Cíntia" />
+              </div>
+
+              <div class="form-group">
+                <label for="reserve-note-input">Deixar um bilhetinho virtual <span class="label-hint">(opcional)</span></label>
+                <textarea id="reserve-note-input" rows="2" placeholder="Escreva uma mensagem carinhosa se quiser..."></textarea>
               </div>
 
               <div class="reserve-confirm-actions">
                 <button type="button" class="btn btn-outline" id="btn-cancel-reserve">Voltar</button>
-                <button type="button" class="btn btn-navy" id="btn-confirm-reserve">Confirmar que vou dar esse</button>
+                <button type="submit" class="btn btn-navy" id="btn-confirm-reserve">Confirmar que vou dar esse</button>
               </div>
-            </div>
+            </form>
 
-            <!-- Estado já reservado -->
             <div id="reserve-sold-out" class="sold-out-notice hidden">
               Este presente já foi garantido por alguém!
             </div>
@@ -215,27 +221,43 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: MINHAS MEDIDAS E GOSTOS
+       MODAL 2: MEUS PRESENTES (PERFIL DO CONVIDADO POR E-MAIL)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-my-gifts" role="dialog" aria-modal="true" aria-labelledby="modal-my-gifts-title">
+    <div class="modal-box modal-medium">
+      <button type="button" class="modal-close" data-close-modal="modal-my-gifts" aria-label="Fechar janela">&times;</button>
+      <h2 id="modal-my-gifts-title">Meus presentes reservados</h2>
+      <p class="modal-subtitle">Digite o e-mail que você usou na reserva para ver seus presentes, a ocasião e os links das lojas.</p>
+
+      <form id="my-gifts-search-form" class="inline-add-form" style="max-width: 100%;">
+        <input type="email" id="my-gifts-email-input" required placeholder="Digite seu e-mail..." />
+        <button type="submit" class="btn btn-navy" id="btn-search-my-gifts">Consultar</button>
+      </form>
+
+      <div id="my-gifts-results" class="my-gifts-list"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: MINHAS MEDIDAS E GOSTOS
        ========================================================= -->
   <div class="modal-backdrop hidden" id="modal-preferences" role="dialog" aria-modal="true" aria-labelledby="modal-pref-title">
     <div class="modal-box modal-small">
       <button type="button" class="modal-close" data-close-modal="modal-preferences" aria-label="Fechar janela">&times;</button>
       <h2 id="modal-pref-title">Minhas medidas e gostos</h2>
       <p class="modal-subtitle">Um guia rápido caso queira acertar no tamanho ou na cor.</p>
-      <div class="preferences-list" id="preferences-list">
-        <!-- Renderizado via JS -->
-      </div>
+      <div class="preferences-list" id="preferences-list"></div>
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 3: ÁREA DO ADMINISTRADOR
+       MODAL 4: ÁREA DO ADMINISTRADOR
        ========================================================= -->
   <div class="modal-backdrop hidden" id="modal-admin" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
     <div class="modal-box modal-admin-box">
       <button type="button" class="modal-close" data-close-modal="modal-admin" aria-label="Fechar painel">&times;</button>
 
-      <!-- Tela de Login Admin -->
+      <!-- Login Admin -->
       <div id="admin-login-view">
         <h2 id="modal-admin-title">Acesso Administrativo</h2>
         <p class="modal-subtitle">Entre com seu e-mail e senha cadastrados no Supabase.</p>
@@ -273,7 +295,6 @@
         <!-- ABA ADMIN 1: PRODUTOS -->
         <div class="admin-panel-content" id="admin-tab-items">
           <div class="admin-split-grid">
-            <!-- Formulário de Cadastro / Edição -->
             <form id="product-form" class="admin-card-form">
               <h3 id="product-form-heading">Adicionar novo presente</h3>
               <input type="hidden" id="prod-id" />
@@ -348,7 +369,6 @@
               </div>
             </form>
 
-            <!-- Lista de Itens Cadastrados -->
             <div class="admin-list-column">
               <h3>Itens cadastrados</h3>
               <div id="admin-products-list" class="admin-items-list"></div>
@@ -405,8 +425,9 @@
   <!-- Toast de Notificação -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Supabase JS SDK -->
+  <!-- SDKs Supabase e EmailJS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

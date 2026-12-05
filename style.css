@@ -278,7 +278,7 @@ body {
 }
 
 /* =========================================================
-   BARRA DE ABAS + MEDIDAS E FILTRO DE PREÇO
+   BARRA DE ABAS + MEDIDAS, MEUS PRESENTES E FILTRO DE PREÇO
    ========================================================= */
 .toolbar-section {
   display: flex;
@@ -484,6 +484,13 @@ body {
   background-color: #4A4E54;
 }
 
+.badge-occasion {
+  background-color: var(--bg-beige-soft);
+  color: var(--navy);
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+}
+
 .card-body {
   display: flex;
   flex-direction: column;
@@ -513,7 +520,6 @@ body {
   margin-top: auto;
 }
 
-/* Card Reservado (Preto e Branco) */
 .product-card.is-reserved {
   filter: grayscale(100%);
   opacity: 0.76;
@@ -596,6 +602,10 @@ body {
 
 .modal-small {
   max-width: 480px;
+}
+
+.modal-medium {
+  max-width: 640px;
 }
 
 .modal-admin-box {
@@ -783,6 +793,12 @@ body {
   margin-bottom: 4px;
 }
 
+.label-hint {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
 .reserve-confirm-actions {
   display: flex;
   gap: 10px;
@@ -798,6 +814,63 @@ body {
   border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 0.92rem;
+}
+
+/* Modal Meus Presentes */
+.my-gifts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.my-gift-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.my-gift-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: #E5E0D6;
+  flex-shrink: 0;
+}
+
+.my-gift-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-gift-body h4 {
+  font-size: 1.02rem;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.my-gift-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.my-gift-notes {
+  font-size: 0.86rem;
+  color: var(--text-main);
+  background: #FFFFFF;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 8px;
+  white-space: pre-line;
 }
 
 /* Lista de Preferências */
@@ -1089,7 +1162,6 @@ textarea:focus {
   margin-bottom: 10px;
 }
 
-/* Toast */
 .toast {
   position: fixed;
   bottom: 22px;
@@ -1104,7 +1176,6 @@ textarea:focus {
   z-index: 2000;
 }
 
-/* Responsivo */
 @media (max-width: 768px) {
   .product-detail-layout,
   .admin-split-grid {
@@ -1118,5 +1189,9 @@ textarea:focus {
 
   .dynamic-row {
     grid-template-columns: 1fr;
+  }
+
+  .my-gift-card {
+    flex-direction: column;
   }
 }

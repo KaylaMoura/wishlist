@@ -10,140 +10,181 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Cabeçalho Principal -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="header-title-block">
-        <h1>Wishlist</h1>
-        <p class="subtitle">Bem-vindos à minha lista de presentes</p>
+  <!-- =========================================================
+       TELA INICIAL OBRIGATÓRIA DE CADASTRO DO VISITANTE
+       ========================================================= -->
+  <div id="guest-gate" class="guest-gate hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="guest-gate-card">
+      <div class="gate-brand">
+        <span class="gate-eyebrow">Lista de Presentes</span>
+        <h1 id="gate-title">Wishlist</h1>
+        <p>Bem-vindos à minha lista de presentes! Antes de entrar, faça seu cadastro rápido para que seus presentes reservados fiquem salvos no seu perfil e no seu e-mail.</p>
       </div>
 
-      <!-- Cards Minimalistas de Contagem Regressiva -->
-      <div class="countdown-group">
-        <div class="countdown-card countdown-natal" aria-label="Contagem regressiva para o Natal">
-          <div class="countdown-card-header">
-            <span class="countdown-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
-              </svg>
-            </span>
-            <span class="countdown-title">Natal</span>
-            <span class="countdown-date-tag">25/12</span>
-          </div>
-          <div class="countdown-units" id="countdown-natal">
-            <div class="time-box"><strong id="natal-days">--</strong><span>Dias</span></div>
-            <div class="time-box"><strong id="natal-hours">--</strong><span>Horas</span></div>
-            <div class="time-box"><strong id="natal-mins">--</strong><span>Min</span></div>
-            <div class="time-box"><strong id="natal-secs">--</strong><span>Seg</span></div>
-          </div>
+      <form id="guest-gate-form" class="gate-form">
+        <div class="form-group">
+          <label for="gate-email-input">Seu e-mail *</label>
+          <input type="email" id="gate-email-input" required placeholder="seuemail@exemplo.com" autocomplete="email" />
         </div>
 
-        <div class="countdown-card countdown-bday" aria-label="Contagem regressiva para o meu aniversário">
-          <div class="countdown-card-header">
-            <span class="countdown-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"></path>
-                <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"></path>
-                <path d="M2 21h20"></path>
-                <path d="M7 8v3"></path>
-                <path d="M12 8v3"></path>
-                <path d="M17 8v3"></path>
-                <path d="M7 4h.01"></path>
-                <path d="M12 4h.01"></path>
-                <path d="M17 4h.01"></path>
-              </svg>
-            </span>
-            <span class="countdown-title">Meu Aniversário</span>
-            <span class="countdown-date-tag">28/02</span>
-          </div>
-          <div class="countdown-units" id="countdown-bday">
-            <div class="time-box"><strong id="bday-days">--</strong><span>Dias</span></div>
-            <div class="time-box"><strong id="bday-hours">--</strong><span>Horas</span></div>
-            <div class="time-box"><strong id="bday-mins">--</strong><span>Min</span></div>
-            <div class="time-box"><strong id="bday-secs">--</strong><span>Seg</span></div>
-          </div>
+        <div class="form-group">
+          <label for="gate-name-input">Seu nome <span class="label-hint">(opcional — deixe em branco se quiser manter surpresa)</span></label>
+          <input type="text" id="gate-name-input" placeholder="Ex: Tia Cíntia" autocomplete="name" />
         </div>
+
+        <button type="submit" class="btn btn-navy btn-full btn-lg">Entrar na lista de presentes</button>
+      </form>
+
+      <div class="gate-footer">
+        <button type="button" class="btn-admin-link" id="btn-gate-open-admin">Sou a dona da lista (Área Admin)</button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <!-- Faixa Fixa do Pix -->
-    <section class="pix-banner" aria-label="Contribuição via Pix">
-      <div class="pix-info">
-        <p id="pix-banner-text">Caso queira ajudar com alguma quantia em dinheiro ou me presentear com qualquer valor simbólico via Pix:</p>
-        <code class="pix-key-display" id="pix-key-text">Carregando chave Pix...</code>
-      </div>
-      <button type="button" class="btn btn-navy btn-pix" id="btn-copy-pix">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
-        <span id="btn-copy-pix-label">Copiar chave Pix</span>
-      </button>
-    </section>
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL DO SITE
+       ========================================================= -->
+  <div id="app-shell">
+    <!-- Cabeçalho Principal -->
+    <header class="site-header">
+      <div class="container">
+        <!-- Linha Superior: Título à esquerda + Perfil no topo direito -->
+        <div class="header-top-bar">
+          <div class="header-title-block">
+            <h1>Wishlist</h1>
+            <p class="subtitle">Bem-vindos à minha lista de presentes</p>
+          </div>
 
-    <!-- Barra de Navegação por Datas + Botões Compactos + Ordenação -->
-    <section class="toolbar-section">
-      <nav class="occasion-tabs" aria-label="Filtrar por ocasião">
-        <button type="button" class="tab-btn active" data-occasion="todos">Todos</button>
-        <button type="button" class="tab-btn" data-occasion="natal">Natal &amp; Ano Novo</button>
-        <button type="button" class="tab-btn" data-occasion="aniversario">Meu Aniversário</button>
-        <button type="button" class="tab-btn" data-occasion="sem_data">Sem data específica</button>
-      </nav>
+          <button type="button" class="profile-header-btn" id="btn-open-profile" aria-label="Abrir meu perfil e meus presentes">
+            <span class="profile-avatar-circle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span class="profile-btn-texts">
+              <strong id="header-profile-name">Meu Perfil</strong>
+              <span>Meus presentes</span>
+            </span>
+          </button>
+        </div>
 
-      <div class="toolbar-actions">
-        <button type="button" class="btn-compact-outline" id="btn-open-my-gifts">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="20 12 20 22 4 22 4 12"></polyline>
-            <rect x="2" y="7" width="20" height="5"></rect>
-            <line x1="12" y1="22" x2="12" y2="7"></line>
-            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-          </svg>
-          Meus presentes
-        </button>
+        <!-- Linha Inferior do Cabeçalho: Contagens Regressivas -->
+        <div class="countdown-group">
+          <div class="countdown-card countdown-natal" aria-label="Contagem regressiva para o Natal">
+            <div class="countdown-card-header">
+              <span class="countdown-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                  <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+                </svg>
+              </span>
+              <span class="countdown-title">Natal</span>
+              <span class="countdown-date-tag">25/12</span>
+            </div>
+            <div class="countdown-units" id="countdown-natal">
+              <div class="time-box"><strong id="natal-days">--</strong><span>Dias</span></div>
+              <div class="time-box"><strong id="natal-hours">--</strong><span>Horas</span></div>
+              <div class="time-box"><strong id="natal-mins">--</strong><span>Min</span></div>
+              <div class="time-box"><strong id="natal-secs">--</strong><span>Seg</span></div>
+            </div>
+          </div>
 
-        <button type="button" class="btn-compact-outline" id="btn-open-preferences">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-            <line x1="7" y1="7" x2="7.01" y2="7"></line>
-          </svg>
-          Minhas medidas e gostos
-        </button>
-
-        <div class="sort-wrapper">
-          <label for="sort-select" class="sr-only">Ordenar por preço</label>
-          <select id="sort-select" class="compact-select">
-            <option value="default">Ordenar: Padrão</option>
-            <option value="price_asc">Menor preço</option>
-            <option value="price_desc">Maior preço</option>
-          </select>
+          <div class="countdown-card countdown-bday" aria-label="Contagem regressiva para o meu aniversário">
+            <div class="countdown-card-header">
+              <span class="countdown-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"></path>
+                  <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"></path>
+                  <path d="M2 21h20"></path>
+                  <path d="M7 8v3"></path>
+                  <path d="M12 8v3"></path>
+                  <path d="M17 8v3"></path>
+                  <path d="M7 4h.01"></path>
+                  <path d="M12 4h.01"></path>
+                  <path d="M17 4h.01"></path>
+                </svg>
+              </span>
+              <span class="countdown-title">Meu Aniversário</span>
+              <span class="countdown-date-tag">28/02</span>
+            </div>
+            <div class="countdown-units" id="countdown-bday">
+              <div class="time-box"><strong id="bday-days">--</strong><span>Dias</span></div>
+              <div class="time-box"><strong id="bday-hours">--</strong><span>Horas</span></div>
+              <div class="time-box"><strong id="bday-mins">--</strong><span>Min</span></div>
+              <div class="time-box"><strong id="bday-secs">--</strong><span>Seg</span></div>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- Pílulas de Categorias -->
-    <section class="categories-bar" id="categories-bar" aria-label="Filtrar por categoria"></section>
+    <main class="container">
+      <!-- Faixa Fixa do Pix -->
+      <section class="pix-banner" aria-label="Contribuição via Pix">
+        <div class="pix-info">
+          <p id="pix-banner-text">Caso queira ajudar com alguma quantia em dinheiro ou me presentear com qualquer valor simbólico via Pix:</p>
+          <code class="pix-key-display" id="pix-key-text">Carregando chave Pix...</code>
+        </div>
+        <button type="button" class="btn btn-navy btn-pix" id="btn-copy-pix">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="btn-copy-pix-label">Copiar chave Pix</span>
+        </button>
+      </section>
 
-    <!-- Grade de Produtos -->
-    <section class="products-section">
-      <div id="loading-state" class="state-message">Carregando lista de presentes...</div>
-      <div id="empty-state" class="state-message hidden">Nenhum presente encontrado nessa combinação de filtros.</div>
-      <div class="products-grid" id="products-grid"></div>
-    </section>
-  </main>
+      <!-- Barra de Navegação por Datas + Medidas e Ordenação -->
+      <section class="toolbar-section">
+        <nav class="occasion-tabs" aria-label="Filtrar por ocasião">
+          <button type="button" class="tab-btn active" data-occasion="todos">Todos</button>
+          <button type="button" class="tab-btn" data-occasion="natal">Natal &amp; Ano Novo</button>
+          <button type="button" class="tab-btn" data-occasion="aniversario">Meu Aniversário</button>
+          <button type="button" class="tab-btn" data-occasion="sem_data">Sem data específica</button>
+        </nav>
 
-  <!-- Rodapé Discreto -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Wishlist pessoal • Atualizada em tempo real</p>
-      <button type="button" class="btn-admin-link" id="btn-open-admin">Área Admin</button>
-    </div>
-  </footer>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-compact-outline" id="btn-open-preferences">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            Minhas medidas e gostos
+          </button>
+
+          <div class="sort-wrapper">
+            <label for="sort-select" class="sr-only">Ordenar por preço</label>
+            <select id="sort-select" class="compact-select">
+              <option value="default">Ordenar: Padrão</option>
+              <option value="price_asc">Menor preço</option>
+              <option value="price_desc">Maior preço</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pílulas de Categorias -->
+      <section class="categories-bar" id="categories-bar" aria-label="Filtrar por categoria"></section>
+
+      <!-- Grade de Produtos -->
+      <section class="products-section">
+        <div id="loading-state" class="state-message">Carregando lista de presentes...</div>
+        <div id="empty-state" class="state-message hidden">Nenhum presente encontrado nessa combinação de filtros.</div>
+        <div class="products-grid" id="products-grid"></div>
+      </section>
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Wishlist pessoal • Atualizada em tempo real</p>
+        <button type="button" class="btn-admin-link" id="btn-open-admin">Área Admin</button>
+      </div>
+    </footer>
+  </div>
 
   <!-- =========================================================
        MODAL 1: DETALHES DO PRODUTO & RESERVA
@@ -190,14 +231,9 @@
                 <p>Ao confirmar, este presente ficará indisponível para outras pessoas. <strong>Caso você desista de dar este presente depois de confirmar, por favor me avise</strong> para que eu possa colocá-lo de volta no site.</p>
               </div>
 
-              <div class="form-group">
-                <label for="reserve-email-input">Seu e-mail * <span class="label-hint">(para receber o resumo com os links e consultar em "Meus presentes")</span></label>
-                <input type="email" id="reserve-email-input" required placeholder="seuemail@exemplo.com" />
-              </div>
-
-              <div class="form-group">
-                <label for="reserve-name-input">Seu nome <span class="label-hint">(opcional — deixe em branco se quiser manter surpresa)</span></label>
-                <input type="text" id="reserve-name-input" placeholder="Ex: Tia Cíntia" />
+              <div class="registered-as-box">
+                <span>Reservando com seu cadastro:</span>
+                <strong id="reserve-summary-user">seuemail@exemplo.com</strong>
               </div>
 
               <div class="form-group">
@@ -221,19 +257,32 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: MEUS PRESENTES (PERFIL DO CONVIDADO POR E-MAIL)
+       MODAL 2: MEU PERFIL & MEUS PRESENTES
        ========================================================= -->
-  <div class="modal-backdrop hidden" id="modal-my-gifts" role="dialog" aria-modal="true" aria-labelledby="modal-my-gifts-title">
+  <div class="modal-backdrop hidden" id="modal-profile" role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
     <div class="modal-box modal-medium">
-      <button type="button" class="modal-close" data-close-modal="modal-my-gifts" aria-label="Fechar janela">&times;</button>
-      <h2 id="modal-my-gifts-title">Meus presentes reservados</h2>
-      <p class="modal-subtitle">Digite o e-mail que você usou na reserva para ver seus presentes, a ocasião e os links das lojas.</p>
+      <button type="button" class="modal-close" data-close-modal="modal-profile" aria-label="Fechar janela">&times;</button>
+      <h2 id="modal-profile-title">Meu Perfil</h2>
+      <p class="modal-subtitle">Aqui ficam salvos todos os presentes que você reservou, junto com a data e os links para compra.</p>
 
-      <form id="my-gifts-search-form" class="inline-add-form" style="max-width: 100%;">
-        <input type="email" id="my-gifts-email-input" required placeholder="Digite seu e-mail..." />
-        <button type="submit" class="btn btn-navy" id="btn-search-my-gifts">Consultar</button>
-      </form>
+      <!-- Cartão de Identificação do Perfil -->
+      <div class="profile-summary-card">
+        <div class="profile-summary-left">
+          <div class="profile-avatar-large" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong id="profile-modal-name">Convidado(a)</strong>
+            <div id="profile-modal-email" class="profile-modal-email">email@exemplo.com</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-switch-guest">Trocar e-mail</button>
+      </div>
 
+      <h3 class="profile-section-heading">Meus presentes reservados</h3>
       <div id="my-gifts-results" class="my-gifts-list"></div>
     </div>
   </div>

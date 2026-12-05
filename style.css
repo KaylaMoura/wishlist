@@ -53,18 +53,82 @@ body {
 }
 
 /* =========================================================
-   CABEÇALHO & CONTAGENS REGRESSIVAS MINIMALISTAS
+   TELA INICIAL OBRIGATÓRIA DE CADASTRO (GUEST GATE)
    ========================================================= */
-.site-header {
-  padding: 28px 0 18px;
+.guest-gate {
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-page);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 900;
+  overflow-y: auto;
 }
 
-.header-inner {
+.guest-gate-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 460px;
+  padding: 32px 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.gate-brand {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.gate-eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--navy);
+  background: var(--bg-beige-soft);
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+
+.gate-brand h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.3rem;
+  color: var(--navy);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+.gate-brand p {
+  font-size: 0.93rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.gate-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+/* =========================================================
+   CABEÇALHO, PERFIL NO TOPO & CONTAGENS REGRESSIVAS
+   ========================================================= */
+.site-header {
+  padding: 26px 0 18px;
+}
+
+.header-top-bar {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .header-title-block h1 {
@@ -82,6 +146,60 @@ body {
   color: var(--text-muted);
 }
 
+/* Botão de Perfil no canto superior direito */
+.profile-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 6px 14px 6px 7px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.18s ease;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.profile-header-btn:hover {
+  border-color: var(--navy);
+  background-color: var(--navy-light);
+}
+
+.profile-avatar-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--navy);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-btn-texts {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.profile-btn-texts strong {
+  font-size: 0.85rem;
+  color: var(--navy);
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-btn-texts span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Contagens Regressivas abaixo das boas-vindas */
 .countdown-group {
   display: flex;
   gap: 14px;
@@ -93,7 +211,9 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  min-width: 220px;
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
@@ -237,6 +357,11 @@ body {
   text-decoration: none;
 }
 
+.btn-lg {
+  padding: 12px 20px;
+  font-size: 0.98rem;
+}
+
 .btn-navy {
   background-color: var(--navy);
   color: #FFFFFF;
@@ -278,7 +403,7 @@ body {
 }
 
 /* =========================================================
-   BARRA DE ABAS + MEDIDAS, MEUS PRESENTES E FILTRO DE PREÇO
+   BARRA DE ABAS + MEDIDAS E FILTRO DE PREÇO
    ========================================================= */
 .toolbar-section {
   display: flex;
@@ -793,6 +918,23 @@ body {
   margin-bottom: 4px;
 }
 
+.registered-as-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+}
+
+.registered-as-box strong {
+  color: var(--navy);
+  font-size: 0.92rem;
+}
+
 .label-hint {
   font-weight: 400;
   color: var(--text-muted);
@@ -816,12 +958,54 @@ body {
   font-size: 0.92rem;
 }
 
-/* Modal Meus Presentes */
+/* Modal Meu Perfil & Meus Presentes */
+.profile-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-beige-soft);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.profile-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-avatar-large {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-modal-email {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.profile-section-heading {
+  font-size: 0.95rem;
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
 .my-gifts-list {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-top: 12px;
 }
 
 .my-gift-card {
@@ -1183,7 +1367,7 @@ textarea:focus {
   }
 
   .countdown-card {
-    flex: 1;
+    max-width: 100%;
     min-width: 100%;
   }
 
